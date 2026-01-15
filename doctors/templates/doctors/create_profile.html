@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Doctor Profile</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f5f7fa; padding: 40px; }
+        .container { max-width: 500px; margin: 0 auto; background: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        h1 { color: #2c3e50; margin-bottom: 5px; }
+        h2 { color: #7f8c8d; margin-top: 0; margin-bottom: 25px; font-size: 18px; font-weight: normal; }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; font-weight: 600; color: #34495e; }
+        .required::after { content: " *"; color: #e74c3c; }
+        input, select, textarea { 
+            width: 100%; 
+            padding: 12px; 
+            border: 1px solid #ddd; 
+            border-radius: 6px; 
+            font-size: 16px; 
+            box-sizing: border-box;
+        }
+        input:focus, select:focus { outline: none; border-color: #3498db; box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2); }
+        button { 
+            width: 100%; 
+            background: #3498db; 
+            color: white; 
+            border: none; 
+            padding: 14px; 
+            border-radius: 6px; 
+            cursor: pointer; 
+            font-size: 16px; 
+            font-weight: 600;
+            margin-top: 20px;
+        }
+        button:hover { background: #2980b9; }
+        .error { color: #e74c3c; font-size: 14px; margin-top: 5px; }
+        .back-link { display: block; text-align: center; margin-top: 20px; color: #3498db; text-decoration: none; }
+        .back-link:hover { text-decoration: underline; }
+        hr { border: none; border-top: 1px solid #eee; margin: 25px 0; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>👨‍⚕️ Create Your Doctor Profile</h1>
+        <h2>Setup your professional information</h2>
+        
+        <form method="POST">
+            {% csrf_token %}
+            
+            <!-- Specialization Field -->
+            <div class="form-group">
+                <label for="id_specialization" class="required">Specialization</label>
+                {{ form.specialization }}
+                {% if form.specialization.errors %}
+                    <div class="error">{{ form.specialization.errors }}</div>
+                {% endif %}
+            </div>
+            
+            <!-- Experience Field -->
+            <div class="form-group">
+                <label for="id_experience" class="required">Years of Experience</label>
+                {{ form.experience }}
+                {% if form.experience.errors %}
+                    <div class="error">{{ form.experience.errors }}</div>
+                {% endif %}
+            </div>
+            
+            <!-- Consultation Fee Field -->
+            <div class="form-group">
+                <label for="id_consultation_fee" class="required">Consultation Fee (₹)</label>
+                {{ form.consultation_fee }}
+                {% if form.consultation_fee.errors %}
+                    <div class="error">{{ form.consultation_fee.errors }}</div>
+                {% endif %}
+            </div>
+            
+            <!-- Add more fields based on your DoctorProfileForm -->
+            {% if form.qualification %}
+            <div class="form-group">
+                <label for="id_qualification">Qualifications</label>
+                {{ form.qualification }}
+            </div>
+            {% endif %}
+            
+            {% if form.bio %}
+            <div class="form-group">
+                <label for="id_bio">Bio/Description</label>
+                {{ form.bio }}
+            </div>
+            {% endif %}
+            
+            {% if form.availability %}
+            <div class="form-group">
+                <label for="id_availability">Currently Available</label>
+                {{ form.availability }}
+            </div>
+            {% endif %}
+            
+            <hr>
+            
+            <button type="submit">✅ Complete Profile</button>
+        </form>
+        
+        <a href="{% url 'doctor_dashboard' %}" class="back-link">← Back to Dashboard</a>
+    </div>
+</body>
+</html>

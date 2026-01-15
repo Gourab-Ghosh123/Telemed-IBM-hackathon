@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>My Appointments</title>
+    <style>
+        body {
+            font-family: Arial;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        .appointment-card {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+
+        .status-badge {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            display: inline-block;
+            margin: 5px 0;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-confirmed {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-cancelled {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .status-completed {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .btn {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: #3498db;
+            color: white;
+        }
+
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .filter-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .filter-tab {
+            padding: 8px 16px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .filter-tab.active {
+            background: #3498db;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>📋 My Appointments</h1>
+
+        <div class="filter-tabs">
+            <a href="?status=" class="filter-tab {% if not request.GET.status %}active{% endif %}">All</a>
+            <a href="?status=pending"
+                class="filter-tab {% if request.GET.status == 'pending' %}active{% endif %}">Pending</a>
+            <a href="?status=confirmed"
+                class="filter-tab {% if request.GET.status == 'confirmed' %}active{% endif %}">Confirmed</a>
+            <a href="?status=completed"
+                class="filter-tab {% if request.GET.status == 'completed' %}active{% endif %}">Completed</a>
+            <a href="?status=cancelled"
+                class="filter-tab {% if request.GET.status == 'cancelled' %}active{% endif %}">Cancelled</a>
+        </div>
+
+        {% if appointments %}
+        {% for appointment in appointments %}
+        <div class="appointment-card">
+            <div style="display: flex; justify-content: space-between;">
+                <div>
+                    <h3>Dr. {{ appointment.doctor.user }}</h3>
+                    <p><strong>Date:</strong> {{ appointment.date }} | <strong>Time:</strong> {{ appointment.time }}</p>
+                    <p><strong>Reason:</strong> {{ appointment.reason|truncatechars:100 }}</p>
+                    <p><strong>Fee:</strong> ₹{{ appointment.doctor.consultation_fee }}</p>
+                </div>
+
+                <div style="text-align: right;">
+                    <span class="status-badge status-{{ appointment.status }}">
+                        {{ appointment.status|title }}
+                    </span>
+                    <br>
+
+                    {% if appointment.status == 'pending' %}
+                    <a href="{% url 'update_appointment_status' appointment.id 'cancelled' %}" class="btn btn-danger"
+                        onclick="return confirm('Cancel this appointment?')">Cancel</a>
+                    {% elif appointment.status == 'confirmed' %}
+                    <a href="{% url 'join_consultation' appointment.id %}" class="btn btn-primary">
+                        Join Consultation
+                    </a>
+                    <a href="{% url 'update_appointment_status' appointment.id 'cancelled' %}"
+                        class="btn btn-danger">Cancel</a>
+                    {% endif %}
+
+                    <a href="{% url 'appointment_detail' appointment.id %}" class="btn">View Details</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+        {% else %}
+        <p>No appointments found. <a href="{% url 'doctor_list' %}">Book your first appointment!</a></p>
+        {% endif %}
+    </div>
+</body>
+
+</html>

@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Appointment Details</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f7fb;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: auto;
+        }
+
+        .detail-card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: 500;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-confirmed {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-cancelled {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .status-completed {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .info-row {
+            border-bottom: 1px solid #eee;
+            padding: 12px 0;
+        }
+
+        .btn-action {
+            margin-right: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1>📋 Appointment Details</h1>
+            <a href="{% url 'my_appointments' %}" class="btn btn-outline-secondary">← Back to Appointments</a>
+        </div>
+
+        <!-- Messages -->
+        {% if messages %}
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show mb-4">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+        {% endif %}
+
+        <!-- Appointment Details Card -->
+        <div class="detail-card">
+            <!-- Status Badge -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h3 class="mb-0">Appointment #{{ appointment.id }}</h3>
+                <span class="status-badge status-{{ appointment.status }}">
+                    {{ appointment.status|title }}
+                </span>
+            </div>
+
+            <!-- Doctor Info -->
+            <div class="info-row">
+                <h5>👨‍⚕️ Doctor Information</h5>
+                <p class="mb-1"><strong>Name:</strong> Dr. {{ appointment.doctor.user.get_full_name }}</p>
+                <p class="mb-1"><strong>Specialization:</strong> {{ appointment.doctor.specialization.name }}</p>
+                <p class="mb-1"><strong>Experience:</strong> {{ appointment.doctor.experience }} years</p>
+                <p class="mb-0"><strong>Consultation Fee:</strong> ₹{{ appointment.doctor.consultation_fee }}</p>
+            </div>
+
+            <!-- Patient Info -->
+            <div class="info-row">
+                <h5>👤 Patient Information</h5>
+                <p class="mb-1"><strong>Name:</strong> {{ appointment.patient.user.get_full_name }}</p>
+                <p class="mb-1"><strong>Email:</strong> {{ appointment.patient.user.email }}</p>
+                {% if appointment.patient.date_of_birth %}
+                <p class="mb-0"><strong>Date of Birth:</strong> {{ appointment.patient.date_of_birth }}</p>
+                {% endif %}
+            </div>
+
+            <!-- Appointment Details -->
+            <div class="info-row">
+                <h5>📅 Appointment Details</h5>
+                <p class="mb-1"><strong>Date:</strong> {{ appointment.date }}</p>
+                <p class="mb-1"><strong>Time:</strong> {{ appointment.time|time:"g:i A" }}</p>
+                <p class="mb-1"><strong>Reason:</strong> {{ appointment.reason }}</p>
+                <p class="mb-0"><strong>Symptoms:</strong> {{ appointment.symptoms|linebreaks }}</p>
+            </div>
+
+            <!-- Timestamps -->
+            <div class="info-row">
+                <h5>⏰ Timestamps</h5>
+                <p class="mb-1"><strong>Booked On:</strong> {{ appointment.created_at|date:"F d, Y H:i" }}</p>
+                <p class="mb-0"><strong>Last Updated:</strong> {{ appointment.updated_at|date:"F d, Y H:i" }}</p>
+            </div>
+
+            <!-- Actions -->
+            <div class="mt-4">
+                <h5>Actions</h5>
+                <div class="d-flex flex-wrap gap-2">
+                    <!-- For Patients -->
+                    {% if user.role == 'patient' %}
+                    {% if appointment.status == 'pending' or appointment.status == 'confirmed' %}
+                    <a href="{% url 'update_appointment_status' appointment.id 'cancelled' %}"
+                        class="btn btn-danger btn-action"
+                        onclick="return confirm('Are you sure you want to cancel this appointment?')">
+                        Cancel Appointment
+                    </a>
+                    {% endif %}
+
+                    <!-- For Doctors -->
+                    {% elif user.role == 'doctor' %}
+                    {% if appointment.status == 'pending' %}
+                    <a href="{% url 'update_appointment_status' appointment.id 'confirmed' %}"
+                        class="btn btn-success btn-action">
+                        Confirm Appointment
+                    </a>
+                    <a href="{% url 'update_appointment_status' appointment.id 'cancelled' %}"
+                        class="btn btn-danger btn-action">
+                        Reject Appointment
+                    </a>
+                    <!-- Add consultation buttons -->
+                    {% if appointment.status == 'confirmed' %}
+                    {% if user.role == 'doctor' %}
+                    <a href="{% url 'start_consultation' appointment.id %}" class="btn btn-success">
+                        Start Consultation
+                    </a>
+                    {% elif user.role == 'patient' %}
+                    <a href="{% url 'join_consultation' appointment.id %}" class="btn btn-success">
+                        Join Consultation
+                    </a>
+                    {% endif %}
+                    {% endif %}
+                    {% endif %}
+
+                    <!-- Common Actions -->
+                    <a href="{% url 'my_appointments' %}" class="btn btn-outline-secondary btn-action">
+                        Back to List
+                    </a>
+
+                    {% if user.role == 'doctor' %}
+                    <a href="mailto:{{ appointment.patient.user.email }}" class="btn btn-outline-primary btn-action">
+                        Email Patient
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Notes Section (for doctors) -->
+        {% if user.role == 'doctor' %}
+        <div class="detail-card mt-4">
+            <h5>📝 Doctor's Notes</h5>
+            <form method="POST" action="#">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <textarea class="form-control" rows="4"
+                        placeholder="Add notes about this consultation..."></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">Save Notes</button>
+            </form>
+        </div>
+        {% endif %}
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Add status badge color classes
+        document.addEventListener('DOMContentLoaded', function () {
+            const statusBadge = document.querySelector('.status-badge');
+            if (statusBadge) {
+                const status = '{{ appointment.status }}';
+                if (status === 'pending') {
+                    statusBadge.classList.add('status-pending');
+                } else if (status === 'confirmed') {
+                    statusBadge.classList.add('status-confirmed');
+                } else if (status === 'cancelled') {
+                    statusBadge.classList.add('status-cancelled');
+                } else if (status === 'completed') {
+                    statusBadge.classList.add('status-completed');
+                }
+            }
+        });
+    </script>
+</body>
+
+</html>
